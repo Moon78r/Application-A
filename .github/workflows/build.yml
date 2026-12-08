@@ -9,6 +9,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: unzip -q AnimeEdit.zip
+      - name: Give Gradle more memory
+        run: |
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" >> AnimeEdit/gradle.properties
+          echo "kotlin.daemon.jvmargs=-Xmx2g" >> AnimeEdit/gradle.properties
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
