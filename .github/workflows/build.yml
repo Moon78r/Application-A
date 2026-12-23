@@ -1,29 +1,38 @@
-name: Build
+name: Build APK
+
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Unzip project
-        run: unzip -q AnimeEdit.zip
-      - name: Give Gradle more memory
         run: |
-          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" >> AnimeEdit/gradle.properties
-          echo "kotlin.daemon.jvmargs=-Xmx2g" >> AnimeEdit/gradle.properties
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -o "$z"; fi
+          done
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
-        working-directory: AnimeEdit
+        run: |
+          S=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          echo "Found: $S"
+          cd "$(dirname "$S")"
+          gradle assembleDebug --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: AnimeEdit/app/build/outputs/apk/debug/*.apk
+          name: GameBooster-debug-apk
+          path: "**/app-debug.apk"
